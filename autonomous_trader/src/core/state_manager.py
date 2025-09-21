@@ -174,7 +174,7 @@ class StateManager:
         # Set session start time if not set
         if not self.state.session_start_time:
             self.state.session_start_time = datetime.now()
-            await self._save_state()
+            # Don't save state here to avoid potential lock conflicts during startup
 
         logger.info("State manager started")
 

@@ -199,10 +199,10 @@ async def get_system_status():
                 "last_ai_analysis": system_state.last_ai_analysis.isoformat() if system_state.last_ai_analysis else None
             },
             "portfolio": {
-                "total_value": system_state.portfolio_value,
-                "positions_count": system_state.positions_count,
-                "daily_pnl": system_state.daily_pnl,
-                "current_drawdown": system_state.current_drawdown
+                "total_value": portfolio_context.get('total_value', system_state.portfolio_value),
+                "positions_count": portfolio_context.get('position_count', system_state.positions_count),
+                "daily_pnl": portfolio_context.get('risk_metrics', {}).get('daily_pnl', system_state.daily_pnl),
+                "current_drawdown": portfolio_context.get('risk_metrics', {}).get('current_drawdown', system_state.current_drawdown)
             },
             "ai": {
                 "decisions_today": system_state.ai_decision_count,

@@ -146,15 +146,40 @@ class AlpacaTradingClient:
 
             position_list = []
             for pos in positions:
+                # Calculate unrealized P&L manually if not provided
+                qty = Decimal(str(pos.qty))
+                avg_entry_price = Decimal(str(pos.avg_entry_price))
+                current_price = Decimal(str(pos.current_price))
+                market_value = Decimal(str(pos.market_value))
+                cost_basis = Decimal(str(pos.cost_basis))
+
+                # Try to get unrealized P&L from Alpaca, otherwise calculate it
+                unrealized_pnl = getattr(pos, 'unrealized_pnl', None)
+                if unrealized_pnl is None or unrealized_pnl == 0:
+                    # Calculate: market_value - cost_basis
+                    unrealized_pnl = market_value - cost_basis
+                else:
+                    unrealized_pnl = Decimal(str(unrealized_pnl))
+
+                # Calculate P&L percentage (return as decimal for .2% formatting)
+                unrealized_pnl_percent = getattr(pos, 'unrealized_pnlpc', None)
+                if unrealized_pnl_percent is None or unrealized_pnl_percent == 0:
+                    if cost_basis > 0:
+                        unrealized_pnl_percent = float(unrealized_pnl / cost_basis)  # Return as decimal (0.1445 for 14.45%)
+                    else:
+                        unrealized_pnl_percent = 0.0
+                else:
+                    unrealized_pnl_percent = float(unrealized_pnl_percent) / 100  # Convert from percentage to decimal
+
                 position_dict = {
                     'symbol': pos.symbol,
-                    'qty': Decimal(str(pos.qty)),
-                    'avg_entry_price': Decimal(str(pos.avg_entry_price)),
-                    'market_value': Decimal(str(pos.market_value)),
-                    'cost_basis': Decimal(str(pos.cost_basis)),
-                    'unrealized_pnl': Decimal(str(getattr(pos, 'unrealized_pnl', 0))),
-                    'unrealized_pnl_percent': float(getattr(pos, 'unrealized_pnlpc', 0)) if hasattr(pos, 'unrealized_pnlpc') else 0,
-                    'current_price': Decimal(str(pos.current_price)),
+                    'qty': qty,
+                    'avg_entry_price': avg_entry_price,
+                    'market_value': market_value,
+                    'cost_basis': cost_basis,
+                    'unrealized_pnl': unrealized_pnl,
+                    'unrealized_pnl_percent': unrealized_pnl_percent,
+                    'current_price': current_price,
                     'lastday_price': Decimal(str(pos.lastday_price)) if pos.lastday_price else None,
                     'change_today': Decimal(str(pos.change_today)) if pos.change_today else Decimal('0'),
                     'side': pos.side,

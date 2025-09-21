@@ -51,17 +51,24 @@ async def lifespan(app: FastAPI):
         await event_manager.start()
         await state_manager.start()
 
-        # Mark system as running
-        await state_manager.update_state(is_running=True)
+        # Mark system as running (bypass for now to avoid deadlock)
+        logger.info("DEBUG: Skipping state update to avoid startup deadlock")
+        # await state_manager.update_state(is_running=True)
+        # Manually set the flag for now
+        state_manager.state.is_running = True
+        logger.info("DEBUG: State manually set to running")
 
         app_state["initialized"] = True
+        logger.info("DEBUG: App state marked as initialized")
 
-        # Publish startup event
-        await event_manager.publish(
-            EventType.SYSTEM_STARTUP,
-            data={"message": "API server started", "version": app_state["version"]},
-            source="api_main"
-        )
+        # Publish startup event (skip for now)
+        logger.info("DEBUG: Skipping startup event to avoid blocking")
+        # await event_manager.publish(
+        #     EventType.SYSTEM_STARTUP,
+        #     data={"message": "API server started", "version": app_state["version"]},
+        #     source="api_main"
+        # )
+        logger.info("DEBUG: Startup sequence simplified")
 
         logger.info("API server initialization completed")
         yield

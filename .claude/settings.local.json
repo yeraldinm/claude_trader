@@ -16,7 +16,8 @@
       "Bash(docker exec:*)",
       "Bash(curl:*)",
       "Bash(docker-compose:*)",
-      "Bash(docker-compose up:*)"
+      "Bash(docker-compose up:*)",
+      "Bash(python3:*)"
     ],
     "deny": [],
     "ask": []

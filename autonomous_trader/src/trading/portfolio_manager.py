@@ -73,18 +73,20 @@ class PortfolioManager:
             positions = portfolio_summary.get('positions', [])
             summary = portfolio_summary.get('summary', {})
 
-            # Calculate additional metrics
-            total_value = float(summary.get('total_value', 0))
+            # Calculate additional metrics - prefer account data over summary
+            total_value = float(account.get('portfolio_value', 0)) or float(summary.get('total_value', 0))
+            cash_balance = float(account.get('cash', 0)) or float(summary.get('cash_balance', 0))
+            positions_value = sum(float(pos.get('market_value', 0)) for pos in positions) or float(summary.get('positions_value', 0))
 
             if total_value == 0:
                 total_value = 10000  # Default
 
-            positions_value = float(summary.get('positions_value', 0))
-            cash_balance = float(summary.get('cash_balance', 0))
-
             # Calculate position weights
             for pos in positions:
                 pos['weight'] = float(pos['market_value']) / total_value if total_value > 0 else 0
+
+            # Calculate daily P&L
+            daily_pnl = sum(float(pos['unrealized_pnl'] or 0) for pos in positions)
 
             # Get risk metrics
             risk_metrics = await self._calculate_risk_metrics(positions)
@@ -97,6 +99,14 @@ class PortfolioManager:
                 'positions': positions,
                 'account': account,
                 'risk_metrics': risk_metrics,
+                'summary': {
+                    'total_value': total_value,
+                    'cash_balance': cash_balance,
+                    'positions_value': positions_value,
+                    'position_count': len(positions),
+                    'daily_pnl': daily_pnl,
+                    'timestamp': datetime.now().isoformat()
+                },
                 'timestamp': datetime.now().isoformat()
             }
 
