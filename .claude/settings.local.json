@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:stockanalysis.com)",
+      "WebFetch(domain:www.suredividend.com)",
+      "WebFetch(domain:www.nasdaq.com)",
+      "WebFetch(domain:investingnews.com)",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "WebFetch(domain:docs.alpaca.markets)",
+      "WebFetch(domain:alpaca.markets)",
+      "Bash(start trading_dashboard.html)",
+      "Bash(docker logs:*)",
+      "Bash(docker-compose restart:*)",
+      "Bash(docker exec:*)",
+      "Bash(curl:*)",
+      "Bash(docker-compose:*)",
+      "Bash(docker-compose up:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

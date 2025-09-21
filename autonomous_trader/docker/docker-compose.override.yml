@@ -1,0 +1,67 @@
+# Development overrides for docker-compose.yml
+version: '3.8'
+
+services:
+  # Development database (SQLite for easy testing)
+  postgres:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_DB: trading_db
+      POSTGRES_USER: trader
+      POSTGRES_PASSWORD: trading_password
+    ports:
+      - "5432:5432"
+
+  # Development Redis
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+
+  # Development trading app with volume mounts
+  trading-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dev
+    env_file:
+      - ../.env
+    environment:
+      - DATABASE_URL=postgresql://trader:trading_password@postgres:5432/trading_db
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=development
+      - DEBUG=true
+    volumes:
+      - ..:/app
+      - ../logs:/app/logs
+      - ../backups:/app/backups
+    ports:
+      - "8000:8000"   # API server
+      - "8050:8050"   # Dashboard
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Development Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+
+  # Development Grafana
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    ports:
+      - "3000:3000"
+
+  # Development Nginx - commented out to avoid mount issues
+  # nginx:
+  #   image: nginx:alpine
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.dev.conf:/etc/nginx/nginx.conf
